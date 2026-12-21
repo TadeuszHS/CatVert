@@ -2,8 +2,8 @@
 
 const Types = require("./Types")
 const Logger = require("../util/Logger")
-const Conversion = require("../data/Conversion")
-const Structure = require("../data/Structure")
+const Conversion = require("./Conversion")
+const Structure = require("./Structure")
 const Element = require("./element/Element")
 
 type Lookup<K, V> = Types.Lookup<K, V>

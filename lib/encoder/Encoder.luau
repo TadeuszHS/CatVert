@@ -1,15 +1,15 @@
 --!strict
 
 const HttpService = game:GetService("HttpService")
-const Types = require("../data/Types")
+const Types = require("../model/Types")
 const Logger = require("../util/Logger")
-const Structure = require("../data/Structure")
-const Conversion = require("../data/Conversion")
+const Structure = require("../model/Structure")
+const Conversion = require("../model/Conversion")
 const TypeEncoder = require("./TypeEncoder") :: Lookup<CatWebTypes, (unknown) -> JSONUnknown>
-const Element = require("../data/element/Element")
-const Property = require("../data/property/Property")
-const Attribute = require("../data/property/Attribute")
-const Custom = require("../data/property/Custom")
+const Element = require("../model/element/Element")
+const Property = require("../model/property/Property")
+const Attribute = require("../model/property/Attribute")
+const Custom = require("../model/property/Custom")
 
 type Lookup<K, V> = Types.Lookup<K, V>
 type CatWebTypes = Types.CatWebTypes

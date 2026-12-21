@@ -1,7 +1,7 @@
 --!strict
 
-const Structure = require("../data/Structure")
-const Custom = require("../data/property/Custom")
+const Structure = require("../model/Structure")
+const Custom = require("../model/property/Custom")
 const TypeDecoder = require("./TypeDecoder")
 
 type UnknownElement = Structure.UnknownElement

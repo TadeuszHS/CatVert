@@ -3,9 +3,9 @@
 const HttpService = game:GetService("HttpService")
 const InsertService = game:GetService("InsertService")
 const Logger = require("../util/Logger")
-const Types = require("../data/Types")
-const Structure = require("../data/Structure")
-const EnumMap = require("../data/EnumMap")
+const Types = require("../model/Types")
+const Structure = require("../model/Structure")
+const EnumMap = require("../model/EnumMap")
 
 type JSONUnknown = Structure.JSONUnknown
 type JSONTable = Structure.JSONTable

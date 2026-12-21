@@ -1,8 +1,8 @@
 --!strict
 
-const Structure = require("../data/Structure")
-const Custom = require("../data/property/Custom")
-const Element = require("../data/element/Element")
+const Structure = require("../model/Structure")
+const Custom = require("../model/property/Custom")
+const Element = require("../model/element/Element")
 const TypeEncoder = require("./TypeEncoder")
 
 type Element = Element.Element
