@@ -4,7 +4,7 @@ const HttpService = game:GetService("HttpService")
 const Types = require("../model/Types")
 const Logger = require("../util/Logger")
 const Structure = require("../model/Structure")
-const Conversion = require("../model/Conversion")
+const Data = require("../model/Data")
 const TypeDecoder = require("./TypeDecoder") :: Lookup<CatWebTypes, (JSONUnknown) -> unknown>
 const Defaults = require("../model/Defaults")
 const Element = require("../model/element/Element")
@@ -120,7 +120,7 @@ end
 ]=]
 function Decoder.Element(element: UnknownElement): Instance?
 	const class = TypeDecoder.string(element.class) :: ElementClassNames
-	const element_def = (Conversion.Element :: Lookup<ElementClassNames, Element>)[class]
+	const element_def = (Data.Element :: Lookup<ElementClassNames, Element>)[class]
 
 	Logger.WithStatus("Decoding").WithProcess("CreateInstance").WithArgs(element, class, element_def)
 	if not element_def then
@@ -141,7 +141,7 @@ end
 function Decoder.WebContent(element: WebContentAbstractElement): Frame
 	const inst = Defaults.New("WebContent")
 	--WebContent is not actually an Element, only true for the purposes of this function.
-	return Apply(Conversion.Abstract.WebContent :: Element, element :: UnknownElement, inst) :: Frame
+	return Apply(Data.Abstract.WebContent :: Element, element :: UnknownElement, inst) :: Frame
 end
 
 --[=[

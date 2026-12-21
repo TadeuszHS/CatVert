@@ -4,7 +4,7 @@ const HttpService = game:GetService("HttpService")
 const Types = require("../model/Types")
 const Logger = require("../util/Logger")
 const Structure = require("../model/Structure")
-const Conversion = require("../model/Conversion")
+const Data = require("../model/Data")
 const TypeEncoder = require("./TypeEncoder") :: Lookup<CatWebTypes, (unknown) -> JSONUnknown>
 const Element = require("../model/element/Element")
 const Property = require("../model/property/Property")
@@ -93,7 +93,7 @@ function Encoder.Element(inst: Instance): UnknownElement?
 	Logger.WithStatus("Encoding").WithProcess("CreateElement").WithArgs(inst)
 
 	local class = (inst:GetAttribute("class") or inst.ClassName) :: ElementClassNames 
-	const element_def = (Conversion.Element :: Lookup<ElementClassNames, Element>)[class]
+	const element_def = (Data.Element :: Lookup<ElementClassNames, Element>)[class]
 
 	Logger.WithArgs(inst, class, element_def)
 	if not element_def then
@@ -115,7 +115,7 @@ end
 function Encoder.WebContent(inst: Frame): WebContentAbstractElement
 	const element = {}
 	--WebContent is not actually an Element, only true for the purposes of this function.
-	return Apply(Conversion.Abstract.WebContent :: Element, element, inst)
+	return Apply(Data.Abstract.WebContent :: Element, element, inst)
 end
 
 --[=[

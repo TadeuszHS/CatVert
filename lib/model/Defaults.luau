@@ -2,7 +2,7 @@
 
 const Types = require("./Types")
 const Logger = require("../util/Logger")
-const Conversion = require("./Conversion")
+const Data = require("./Data")
 const Structure = require("./Structure")
 const Element = require("./element/Element")
 
@@ -59,12 +59,12 @@ end
 const defaults: { [DefaultClassNames]: Instance } = {
 	WebContent = Build(
 		"Frame",
-		Conversion.Abstract.WebContent.default_props,
-		Conversion.Abstract.WebContent.default_attr
+		Data.Abstract.WebContent.default_props,
+		Data.Abstract.WebContent.default_attr
 	),
 }
 
-for class, element in Conversion.Element :: Lookup<ElementClassNames, Element> do
+for class, element in Data.Element :: Lookup<ElementClassNames, Element> do
 	defaults[class] = Build(element.roblox_class, element.default_props, element.default_attr)
 end
 
