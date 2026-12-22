@@ -1,8 +1,8 @@
 --!strict
 
+const TypeDecoder = require("./TypeDecoder")
 const Structure = require("../model/Structure")
 const Custom = require("../model/property/Custom")
-const TypeDecoder = require("./TypeDecoder")
 
 type UnknownElement = Structure.UnknownElement
 type WebContentAbstractElement = Structure.WebContentAbstractElement
@@ -119,7 +119,7 @@ const CustomDecoder = table.freeze({
 
 		Text = table.freeze({
 			font = function(element: TextAbstractElement, inst: TextLabel, _): ()
-				const id = TypeDecoder.number(element.font)
+				const id = tonumber(element.font) and TypeDecoder.number(element.font) or nil
 				local prev_weight = inst.FontFace.Weight
 				local prev_style = inst.FontFace.Style
 

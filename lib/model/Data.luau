@@ -2,9 +2,9 @@
 
 const AbstractElement = require("./element/AbstractElement")
 const Element = require("./element/Element")
-const Property = require("./property/Property")
 const Attribute = require("./property/Attribute")
 const Custom = require("./property/Custom")
+const Property = require("./property/Property")
 const CustomEncoder = require("../encoder/CustomEncoder")
 const CustomDecoder = require("../decoder/CustomDecoder")
 

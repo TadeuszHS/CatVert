@@ -1,16 +1,21 @@
 --!strict
 
 const HttpService = game:GetService("HttpService")
-const Types = require("../model/Types")
-const Logger = require("../util/Logger")
-const Structure = require("../model/Structure")
-const Data = require("../model/Data")
+
 const TypeDecoder = require("./TypeDecoder") :: Lookup<CatWebTypes, (JSONUnknown) -> unknown>
+const Data = require("../model/Data")
 const Defaults = require("../model/Defaults")
+const Structure = require("../model/Structure")
+const Types = require("../model/Types")
 const Element = require("../model/element/Element")
 const Property = require("../model/property/Property")
 const Attribute = require("../model/property/Attribute")
 const Custom = require("../model/property/Custom")
+const Telemetry = require("../telemetry/Telemetry")
+const Error = require("../telemetry/enums/Error")
+const Warn = require("../telemetry/enums/Warn")
+const State = require("../telemetry/enums/State")
+const Info = require("../telemetry/enums/Info")
 
 type Lookup<K, V> = Types.Lookup<K, V>
 type CatWebTypes = Types.CatWebTypes
@@ -42,15 +47,13 @@ const Decoder = {}
 	@return StructureType?
 ]=]
 const function DetermineStructureType(decoded: JSONTable): StructureType?
-	Logger.WithStatus("Decoding").WithProcess("DetermineStructureType").WithArgs(decoded)
-
 	if typeof(decoded.webcontent) == "table" then
 		return "WebContent"
 	elseif typeof(decoded[1]) == "table" then
 		return "ElementGroup"
 	end
 
-	return Logger.Event("Error", "Unable to determine StructureType")
+	return Telemetry.Error(Error.UnknownStructureType)
 end
 
 --[=[
@@ -65,46 +68,34 @@ end
 ]=]
 const function Apply(element_def: Element, element: UnknownElement, inst: Instance): Instance
 	for catweb_index, property in element_def.properties do
+		const roblox_index: string? = (property :: Property).roblox_index
+		const value_type: CatWebTypes? = (property :: Property | Attribute).value_type
+		local success
+		
 		if element[catweb_index] == nil then
-			Logger.WithStatus("Decoding")
-				.WithProcess("Apply")
-				.WithArgs(element_def, element, inst, catweb_index, property)
-				.Event("Info", "Skipping due to property being nil in Element")
+			Telemetry.Info(Info.PropertyApplicationSkip, roblox_index or catweb_index, property.class, "nil", element_def.class)
 			continue
 		end
 
-		local success
-
 		if property.class == "Property" then
 			success = pcall(function()
-				const decoded = TypeDecoder[(property :: Property).value_type](element[catweb_index])
+				const decoded = TypeDecoder[value_type :: CatWebTypes](element[catweb_index])
 				if decoded ~= nil then
-					(inst :: any)[(property :: Property).roblox_index] = decoded
+					(inst :: any)[roblox_index] = decoded
 				end
 			end)
-
-			Logger.WithStatus("Decoding")
-				.WithProcess("ApplyProperty")
-				.WithArgs(element_def, element, inst, catweb_index, property)
 		elseif property.class == "Attribute" then
 			success = pcall(function()
-				inst:SetAttribute(property.catweb_index, TypeDecoder[(property :: Attribute).value_type](element[catweb_index]))
+				inst:SetAttribute(property.catweb_index, TypeDecoder[value_type :: CatWebTypes](element[catweb_index]))
 			end)
-
-			Logger.WithStatus("Decoding")
-				.WithProcess("ApplyAttribute")
-				.WithArgs(element_def, element, inst, catweb_index, property)
 		elseif property.class == "Custom" then
 			success = pcall(function()
 				(property :: Custom).decode(element, inst, Decoder.Element)
 			end)
-
-			Logger.WithStatus("Decoding")
-				.WithProcess("ApplyCustom")
-				.WithArgs(element_def, element, inst, catweb_index, property)
 		end
 
-		Logger.EventAssert(success, "Warn", "Unable to apply property to Instance")
+		Telemetry.WarnAssert(success, Warn.PropertyApplicationFailure, roblox_index or catweb_index, property.class, element_def.class)
+		Telemetry.InfoAssert(not success, Info.PropertyApplicationSuccess, roblox_index or catweb_index, catweb_index, element_def.class)
 	end
 
 	return inst
@@ -122,9 +113,8 @@ function Decoder.Element(element: UnknownElement): Instance?
 	const class = TypeDecoder.string(element.class) :: ElementClassNames
 	const element_def = (Data.Element :: Lookup<ElementClassNames, Element>)[class]
 
-	Logger.WithStatus("Decoding").WithProcess("CreateInstance").WithArgs(element, class, element_def)
 	if not element_def then
-		return Logger.Event("Warn", "Unsupported class")
+		return Telemetry.Warn(Warn.UnknownClassType, State.Decode, tostring(element.class))
 	end
 
 	const inst = Defaults.New(class)
@@ -176,14 +166,12 @@ end
 	@return Frame | { Instance }
 ]=]
 function Decoder.JSONDecode(json: string): Frame | { Instance }
-	Logger.WithStatus("Decoding").WithProcess("JSONTranscode").WithArgs(json)
-
 	const success, decoded = pcall(function()
 		return HttpService:JSONDecode(json) :: JSONUnknown
 	end)
 
-	Logger.EventAssert(success, "Error", "HttpService failed to decode JSON, this is likely due to a syntax error")
-	Logger.EventAssert(typeof(decoded) == "table", "Error", "Expected to decode table")
+	Telemetry.ErrorAssert(success, Error.HttpServiceError, State.Decode)
+	Telemetry.ErrorAssert(typeof(decoded) == "table", Error.TypeAssertion, State.Decode, "table")
 
 	const structure_type = DetermineStructureType(decoded :: JSONTable)
 

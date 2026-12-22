@@ -1,15 +1,20 @@
 --!strict
 
 const HttpService = game:GetService("HttpService")
-const Types = require("../model/Types")
-const Logger = require("../util/Logger")
-const Structure = require("../model/Structure")
-const Data = require("../model/Data")
+
 const TypeEncoder = require("./TypeEncoder") :: Lookup<CatWebTypes, (unknown) -> JSONUnknown>
+const Data = require("../model/Data")
+const Structure = require("../model/Structure")
+const Types = require("../model/Types")
 const Element = require("../model/element/Element")
-const Property = require("../model/property/Property")
 const Attribute = require("../model/property/Attribute")
 const Custom = require("../model/property/Custom")
+const Property = require("../model/property/Property")
+const Telemetry = require("../telemetry/Telemetry")
+const Error = require("../telemetry/enums/Error")
+const Warn = require("../telemetry/enums/Warn")
+const Info = require("../telemetry/enums/Info")
+const State = require("../telemetry/enums/State")
 
 type Lookup<K, V> = Types.Lookup<K, V>
 type CatWebTypes = Types.CatWebTypes
@@ -44,38 +49,28 @@ const Encoder = {}
 const function Apply(element_def: Element, element: UnknownElement, inst: Instance): UnknownElement
 	for catweb_index, property in element_def.properties do
 		const encoded_type = (property :: Property | Attribute).value_type
+		const roblox_index: string? = (property :: Property).roblox_index
 		local success
 
 		if property.class == "Property" then
 			success = pcall(function()
-				element[catweb_index] = TypeEncoder[encoded_type]((inst :: any)[(property :: Property).roblox_index])
-			end)
-
-			Logger.WithStatus("Encoding")
-				.WithProcess("ApplyProperty")
-				.WithArgs(element_def, element, inst, catweb_index, property)
+				element[catweb_index] = TypeEncoder[encoded_type]((inst :: any)[roblox_index])
+			end)	
 		elseif property.class == "Attribute" then
 			success = pcall(function()
-				const value = TypeEncoder[encoded_type](inst:GetAttribute(property.catweb_index))
+				const value = TypeEncoder[encoded_type](inst:GetAttribute(catweb_index))
 				if value ~= nil then
 					element[catweb_index] = value
 				end
 			end)
-
-			Logger.WithStatus("Encoding")
-				.WithProcess("ApplyAttribute")
-				.WithArgs(element_def, element, inst, catweb_index, property)
 		elseif property.class == "Custom" then
 			success = pcall(function()
 				(property :: Custom).encode(element, inst, Encoder.Element)
 			end)
-
-			Logger.WithStatus("Encoding")
-				.WithProcess("ApplyCustom")
-				.WithArgs(element_def, element, inst, catweb_index, property)
 		end
 
-		Logger.EventAssert(success, "Warn", "Unable to apply property to Element")
+		Telemetry.WarnAssert(success, Warn.PropertyApplicationFailure, roblox_index or catweb_index, property.class, element_def.class)
+		Telemetry.InfoAssert(not success, Info.PropertyApplicationSuccess, roblox_index or catweb_index, catweb_index, element_def.class)
 	end
 
 	return element
@@ -90,14 +85,11 @@ end
 	@return UnknownElement?
 ]=]
 function Encoder.Element(inst: Instance): UnknownElement?
-	Logger.WithStatus("Encoding").WithProcess("CreateElement").WithArgs(inst)
-
 	local class = (inst:GetAttribute("class") or inst.ClassName) :: ElementClassNames 
 	const element_def = (Data.Element :: Lookup<ElementClassNames, Element>)[class]
 
-	Logger.WithArgs(inst, class, element_def)
 	if not element_def then
-		return Logger.Event("Warn", "Unsupported class")
+		return Telemetry.Warn(Warn.UnknownClassType, State.Encode, inst.ClassName)
 	end
 
 	const element = {}
@@ -151,29 +143,22 @@ end
 	@return string?
 ]=]
 function Encoder.JSONEncode(data: Frame | { Instance }): string?
-	Logger.WithStatus("Encoding").WithProcess("JSONTranscode").WithArgs(data)
-
 	local encoded: WebContentAbstractElement | ElementGroup
 
 	if typeof(data) == "Instance" then
-		if not data:IsA("Frame") then
-			return Logger.Event("Error", "Expected to encode Frame as WebContent")
-		end
-		encoded = Encoder.WebContent(data)
+		Telemetry.ErrorAssert(data:IsA("Frame"), Error.TypeCastAssertion, State.Encode, "Frame", "WebContent")
+		encoded = Encoder.WebContent(data :: Frame)
 	elseif typeof(data) == "table" then
 		encoded = Encoder.ElementGroup(data)
 	else
-		return Logger.Event("Error", "Expected to encode Frame | { Instance }")
+		Telemetry.Error(Error.TypeAssertion, State.Encode, "Frame | { Instance }")
 	end
 
 	const success, result = pcall(function()
 		return HttpService:JSONEncode(encoded)
 	end)
 
-	Logger.WithStatus("Encoding")
-		.WithProcess("JSONTranscode")
-		.WithArgs(data)
-		.EventAssert(success, "Error", "HttpService failed to encode JSON")
+	Telemetry.ErrorAssert(success, Error.HttpServiceError, State.Encode)
 
 	return result
 end

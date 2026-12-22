@@ -1,8 +1,8 @@
 --!strict
 
-const Types = require("../Types")
 const Structure = require("../Structure")
 const Property = require("./Property")
+const Types = require("../Types")
 
 type CatWebTypes = Types.CatWebTypes
 type JSONUnknown = Structure.JSONUnknown

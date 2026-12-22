@@ -1,10 +1,11 @@
 --!strict
 
-const Types = require("./Types")
-const Logger = require("../util/Logger")
 const Data = require("./Data")
 const Structure = require("./Structure")
+const Types = require("./Types")
 const Element = require("./element/Element")
+const Telemetry = require("../telemetry/Telemetry")
+const Error = require("../telemetry/enums/Error")
 
 type Lookup<K, V> = Types.Lookup<K, V>
 type ElementClassNames = Structure.ElementClassNames
@@ -33,16 +34,22 @@ const function Build(
 	default_props: { [string]: unknown },
 	default_attr: { [string]: unknown }
 ): Instance
-	Logger.WithStatus("Initializing").WithProcess("BuildDefaults").WithArgs(roblox_class, default_props, default_attr)
+	const success, inst = pcall(function()
+		const inst = Instance.new(roblox_class)
 
-	const inst = Instance.new(roblox_class)
+		for roblox_index, value in default_props do
+			(inst :: any)[roblox_index] = value
+		end
 
-	for roblox_index, value in default_props do
-		(inst :: any)[roblox_index] = value
-	end
+		for catweb_index, value in default_attr do
+			inst:SetAttribute(catweb_index, value)
+		end
 
-	for catweb_index, value in default_attr do
-		inst:SetAttribute(catweb_index, value)
+		return inst
+	end)
+
+	if not success then
+		Telemetry.Error(Error.BuildDefaultsError)
 	end
 
 	return inst

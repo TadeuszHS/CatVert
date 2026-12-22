@@ -1,7 +1,7 @@
 --!strict
 
-const Decoder = require("@self/decoder/Decoder")
 const Encoder = require("@self/encoder/Encoder")
+const Decoder = require("@self/decoder/Decoder")
 
 --[=[
 	Library entry point for Catvert.

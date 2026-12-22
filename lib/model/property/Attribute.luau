@@ -1,7 +1,7 @@
 --!strict
 
-const Types = require("../Types")
 const Property = require("./Property")
+const Types = require("../Types")
 
 type CatWebTypes = Types.CatWebTypes
 type PropertyClassNames = Property.PropertyClassNames

@@ -1,9 +1,10 @@
 --!strict
 
 const HttpService = game:GetService("HttpService")
-const Types = require("../model/Types")
-const Structure = require("../model/Structure")
+
 const EnumMap = require("../model/EnumMap")
+const Structure = require("../model/Structure")
+const Types = require("../model/Types")
 
 type CatWebEnums = Types.CatWebEnums
 type JSONTable = Structure.JSONTable

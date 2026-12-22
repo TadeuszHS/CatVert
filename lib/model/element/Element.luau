@@ -1,7 +1,7 @@
 --!strict
 
-const Structure = require("../Structure")
 const AbstractElement = require("./AbstractElement")
+const Structure = require("../Structure")
 
 type ElementClassNames = Structure.ElementClassNames
 type PropertyList = AbstractElement.PropertyList
