@@ -9,6 +9,7 @@ type Warn = {
 	read TypeExpectationOfType: "Expected '%s' of '%s' to be '%s'",
 	read TypeCastExpectation: "Expected to '%s' '%s' as '%s'",
 	read TypeEitherExpectation: "Expected '%s' to be either '%s' or '%s'",
+	read Empty: "",
 }
 
 export type Messages = index<Warn, keyof<Warn>>
@@ -22,6 +23,7 @@ const Warn: Warn = {
 	TypeExpectationOfType = "Expected '%s' of '%s' to be '%s'",
 	TypeCastExpectation = "Expected to '%s' '%s' as '%s'",
 	TypeEitherExpectation = "Expected '%s' to be either '%s' or '%s'",
+	Empty = "",
 }
 
 return table.freeze(Warn)

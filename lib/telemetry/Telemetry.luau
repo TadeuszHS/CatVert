@@ -25,7 +25,7 @@ const function ValidMessageOrUnknown(message: unknown): string
     end
 end
 
-function Telemetry.Error(err: Error.Messages?, ...: string): never
+function Telemetry.Error(err: Error.Messages, ...: string): never
     const message = string.format(ValidMessageOrUnknown(err), ...)
 
     return LogService:Error(error_prefix .. message) :: never
