@@ -46,7 +46,7 @@ const CustomEncoder = table.freeze({
 			attributes = function(element: RootAbstractElement, inst: Instance): ()
 				const attributes = inst:GetAttributes()
 				const element_class: ElementClassNames = (attributes.class or element.class) :: ElementClassNames
-				const element_def = (require("../data/Conversion").Element[element_class]) :: Element
+				const element_def = (require("../model/Data").Element[element_class]) :: Element
 
 				const element_attributes: { Attribute } = {}
 
