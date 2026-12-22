@@ -11,14 +11,14 @@ const Telemetry = {}
 const err_on_warn: boolean = false
 const info_enabled: boolean = false
 
-const prefix = "[CatVert: %s]"
+const prefix = "[ CatVert: %s ] "
 const error_prefix = string.format(prefix, "Error")
 const error_warn_prefix = string.format(prefix, "Warn on Error")
 const warn_prefix = string.format(prefix, "Warn")
 const info_prefix = string.format(prefix, "Info")
 
 const function ValidMessageOrUnknown(message: unknown): string
-    if typeof(message) ~= "string" or message:find("%%") then
+    if typeof(message) ~= "string" or message == "" or message:find("%%") then
         return "Unknown"
     else
         return message
@@ -26,7 +26,7 @@ const function ValidMessageOrUnknown(message: unknown): string
 end
 
 function Telemetry.Error(err: Error.Messages, ...: string): never
-    const message = string.format(ValidMessageOrUnknown(err), ...)
+    const message = ValidMessageOrUnknown(string.format(err or "", ...))
 
     return LogService:Error(error_prefix .. message) :: never
 end
@@ -38,7 +38,7 @@ function Telemetry.ErrorAssert(condition: unknown, err: Error.Messages, ...: str
 end
 
 function Telemetry.Warn(wrn: Warn.Messages, ...: string): never?
-    const message = string.format(ValidMessageOrUnknown(wrn), ...)
+    const message = ValidMessageOrUnknown(string.format(wrn or "", ...))
 
     if err_on_warn then
         return LogService:Error(error_warn_prefix .. message) :: never
@@ -58,7 +58,7 @@ function Telemetry.Info(info: Info.Messages, ...: string): nil
         return nil
     end
 
-    const message = string.format(ValidMessageOrUnknown(info), ...)
+    const message = ValidMessageOrUnknown(string.format(info or "", ...))
 
     return LogService:Info(info_prefix .. message)
 end
