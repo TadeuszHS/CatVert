@@ -10,7 +10,7 @@ type Info = {
 
 export type Messages = index<Info, keyof<Info>>
 
-const Info = {
+const Info: Info = {
 	StructureIdentification = "Structure was identified as '%s'",
 	ElementIdentification = "Element '%s' was identified as '%s'",
 	PropertyIdentification = "Index of '%s' was identified as '%s' '%s'",
