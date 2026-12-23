@@ -7,6 +7,16 @@ const Custom = require("../../model/property/Custom")
 type UnknownElement = Structure.UnknownElement
 type CustomDecodeFunction = Custom.CustomDecodeFunction
 
+--[=[
+    Attempts to decode an AssetId and stores the original id as an attribute.
+
+    @private
+    @param 
+    @param element UnknownElement
+    @param inst Instance
+    @param catweb_index string
+    @param roblox_index string
+]=]
 const function DecalIdToProperty(element: UnknownElement, inst: Instance, catweb_index: string, roblox_index: string): ()
 	const asset_id = TypeDecoder.AssetId(element[catweb_index])
 
