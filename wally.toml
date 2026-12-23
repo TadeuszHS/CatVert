@@ -11,3 +11,6 @@ private = true
 
 [dev-dependencies]
 vide = "centau/vide@0.4.1"
+
+[dependencies]
+ouro = "kohltastrophe/ouro@0.4.0"

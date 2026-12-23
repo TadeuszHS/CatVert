@@ -232,6 +232,24 @@ const GridStyleAbstractElement = AbstractElement.New<<UIGridStyleLayout>>(
 	RootAbstractElement
 )
 
+const ScriptElement = Element.New<<LocalScript>>(
+	"script",
+	"LocalScript",
+	{
+		Property.New("enabled", "Enabled", "boolean"),
+		--TODO: implement script encoding / decoding
+		--Custom.New("content", encode, decode)
+	},
+	{
+		Name = "Script",
+		Enabled = true,
+	},
+	{
+		class = "script",
+	},
+	RootAbstractElement
+)
+
 const FrameElement = Element.New<<Frame>>(
 	"Frame",
 	"Frame",
@@ -665,6 +683,7 @@ return table.freeze({
 		GridStyle = GridStyleAbstractElement,
 	}),
 	Element = table.freeze({
+		script = ScriptElement,
 		Frame = FrameElement,
 		ScrollingFrame = ScrollingFrameElement,
 		TextLabel = TextLabelElement,

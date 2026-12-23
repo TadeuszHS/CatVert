@@ -24,6 +24,35 @@ export type Attribute = {
 }
 
 --[=[
+	Represents an Input to a CatWeb scripting Event or Action.
+]=]
+export type Input = {
+	value: JSONUnknown,
+	l: JSONUnknown, --label
+	t: JSONUnknown, --type
+}
+--[=[
+	Represents an Event in CatWeb scripting.
+]=]
+export type Event = {
+	id: JSONUnknown,
+	x: JSONUnknown,
+	y: JSONUnknown,
+	width: JSONUnknown,
+	text: JSONUnknown,
+	actions: JSONUnknown,
+	globalid: JSONUnknown,
+}
+--[=[
+	Represents an Action of an Event in CatWeb scripting.
+]=]
+export type Action = {
+	id: JSONUnknown,
+	text: JSONUnknown,
+	globalid: JSONUnknown,
+}
+
+--[=[
 	Representation of non creatable helper Element Classes.
 ]=]
 export type AbstractElementClassNames =
@@ -184,6 +213,13 @@ export type GridStyleAbstractElement = RootAbstractElement & {
 	sort: JSONUnknown,
 }
 
+--[=[
+	CatWeb Script Element
+]=]
+export type ScriptElement = RootAbstractElement & {
+	content: JSONUnknown,
+	enabled: JSONUnknown,
+}
 --[=[
 	CatWeb Frame Element.
 	@since CatWeb v1.2.0
