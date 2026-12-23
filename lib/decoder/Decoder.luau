@@ -3,7 +3,7 @@
 const HttpService = game:GetService("HttpService")
 
 const TypeDecoder = require("./TypeDecoder") :: Lookup<CatWebTypes, (JSONUnknown) -> unknown>
-const Data = require("../model/Data")
+const Definitions = require("../model/Definitions")
 const Defaults = require("../model/Defaults")
 const Structure = require("../model/Structure")
 const Types = require("../model/Types")
@@ -111,7 +111,7 @@ end
 ]=]
 function Decoder.Element(element: UnknownElement): Instance?
 	const class = TypeDecoder.string(element.class) :: ElementClassNames
-	const element_def = (Data.Element :: Lookup<ElementClassNames, Element>)[class]
+	const element_def = (Definitions.Element :: Lookup<ElementClassNames, Element>)[class]
 
 	if not element_def then
 		return Telemetry.Warn(Warn.UnknownClassType, State.Decode, tostring(element.class))
@@ -131,7 +131,7 @@ end
 function Decoder.WebContent(element: WebContentAbstractElement): Frame
 	const inst = Defaults.New("WebContent")
 	--WebContent is not actually an Element, only true for the purposes of this function.
-	return Apply(Data.Abstract.WebContent :: Element, element :: UnknownElement, inst) :: Frame
+	return Apply(Definitions.Abstract.WebContent :: Element, element :: UnknownElement, inst) :: Frame
 end
 
 --[=[

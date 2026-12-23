@@ -1,6 +1,6 @@
 --!strict
 
-const Data = require("./Data")
+const Definitions = require("./Definitions")
 const Structure = require("./Structure")
 const Types = require("./Types")
 const Element = require("./element/Element")
@@ -66,13 +66,13 @@ end
 const defaults: { [DefaultClassNames]: Instance } = {
 	WebContent = Build(
 		"Frame",
-		Data.Abstract.WebContent.default_props,
-		Data.Abstract.WebContent.default_attr
+		Definitions.Abstract.WebContent.default_props,
+		Definitions.Abstract.WebContent.default_attr
 	),
 }
 
-for class, element in Data.Element :: Lookup<ElementClassNames, Element> do
-	defaults[class] = Build(element.roblox_class, element.default_props, element.default_attr)
+for class, element_def in Definitions.Element :: Lookup<ElementClassNames, Element> do
+	defaults[class] = Build(element_def.roblox_class, element_def.default_props, element_def.default_attr)
 end
 
 table.freeze(defaults)
